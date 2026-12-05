@@ -1,0 +1,10 @@
+FROM node:alpine
+
+WORKDIR /app
+COPY package.json .
+#avoid installing dev dependencies in the production environment
+RUN npm install --omit=dev  
+COPY . .
+
+CMD ["npm","start"]
+

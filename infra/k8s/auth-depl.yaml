@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-depl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+    spec:
+      containers:
+        - name: auth
+          image: sakrr/auth
+          env: # Environment variables for the container
+            - name: MONGO_URI # MongoDB connection URI
+              value: mongodb://auth-mongo-srv:27017/auth
+            - name: JWT_KEY # JSON Web Token key
+              valueFrom: # Reference the secret
+                secretKeyRef: # Reference the secret key
+                  name: jwt-secret # Name of the secret
+                  key: JWT_KEY # Key within the secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-srv
+spec:
+  selector:
+    app: auth
+  ports:
+    - name: auth
+      protocol: TCP
+      port: 3000
+      targetPort: 3000
